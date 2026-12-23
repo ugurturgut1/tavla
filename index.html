@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tavla</title>
-<meta name="theme-color" content="#4a0d24">
+<meta name="theme-color" content="#5B1128">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tavla">
@@ -12,7 +12,7 @@
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <style>
-  :root { --bordo:#7d1433; --mavi:#36a9e1; --night:#0c1433; --gold:#ffd23f; --light:#ffffff; --ink:#1c1030; }
+  :root { --bordo:#5B1128; --mavi:#76B7E6; --night:#0c1433; --gold:#D29D3F; --light:#ffffff; --ink:#1c1030; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { height:100%; margin:0; }
   body { background:var(--night); color:var(--light); font:600 22px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -28,23 +28,42 @@
   main svg { width:100%; height:100%; display:block; }
   #status { align-self:center; text-align:center; font-size:25px; min-height:42px; padding:4px 18px; margin-top:4px; border-radius:14px; background:rgba(8,10,34,.82); }
   #banner { position:absolute; left:50%; top:25%; transform:translate(-50%,-50%); width:min(92%,620px); padding:22px 20px; border-radius:20px; text-align:center; font-size:31px; font-weight:800; line-height:1.25;
-    color:#fff; background:linear-gradient(var(--bordo),#560c23); border:5px solid var(--mavi); box-shadow:0 0 0 4px #fff,0 14px 44px rgba(0,0,0,.6); pointer-events:none; text-wrap:balance; }
+    color:#fff; background:var(--bordo); border:5px solid var(--mavi); box-shadow:0 0 0 4px #fff,0 14px 44px rgba(0,0,0,.6); pointer-events:none; text-wrap:balance; }
   #banner[hidden] { display:none; }
+  header > div:last-child { display:flex; gap:10px; }
+  #tune { min-height:52px; padding:6px 18px; background:var(--mavi); color:var(--ink); }
+  /* The jukebox has its own place, so it never covers the board: beside it on wide screens, above it on tall ones. */
+  #juke { display:flex; gap:10px; margin:0 8px 6px; padding:8px; border-radius:16px; background:var(--bordo); border:3px solid var(--mavi); }
+  #juke[hidden] { display:none; }
+  #tv { flex:none; width:200px; height:200px; border-radius:8px; overflow:hidden; background:#000; }
+  #tv iframe { width:100%; height:100%; border:0; display:block; }
+  #now { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:space-between; gap:6px; }
+  #song { font-size:20px; line-height:1.15; font-weight:800; overflow-wrap:anywhere; } #artist { font-size:17px; color:var(--mavi); margin-top:3px; }
+  .keys { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .keys button { min-height:50px; padding:0; background:var(--mavi); color:var(--ink); border-radius:12px; display:grid; place-items:center; font-size:16px; }
+  .keys button svg { width:26px; height:26px; fill:currentColor; }
+  .keys .wide { grid-column:span 3; display:grid; grid-template-columns:1fr 1fr; gap:6px; } .keys .wide button { min-height:42px; background:#fff; grid-auto-flow:column; justify-content:center; gap:4px; font-size:15px; } .keys .wide svg { width:18px; height:18px; }
+  @media (orientation:landscape) and (min-height:521px) {
+    body { display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto 1fr auto auto; }
+    header { grid-column:1 / 3; } main, #status, footer { grid-column:2; } #status { justify-self:center; }
+    #juke { grid-column:1; grid-row:2 / 5; flex-direction:column; width:252px; margin:0 0 14px 10px; align-self:center; } #tv { width:100%; } #now { flex:none; gap:12px; }
+  }
+  @media (orientation:portrait) and (max-height:740px) { #tv { width:112px; height:112px; } #song { font-size:17px; } #artist { font-size:15px; } #now { display:grid; grid-template-columns:1fr; gap:4px; } .keys button { min-height:38px; } .keys .wide { display:contents; } .keys { grid-template-columns:repeat(5,1fr); gap:4px; } .keys .wide button { min-height:38px; } .keys .wide span { display:none; } .keys .wide button svg { width:22px; height:22px; } }
   .sea { animation:drift 14s ease-in-out infinite alternate; } .sea.b { animation-duration:9s; animation-direction:alternate-reverse; }
   @keyframes drift { to { transform:translateX(-90px); } }
   .jump { transform-box:fill-box; transform-origin:center; animation:jump 13s ease-in-out infinite; opacity:0; }
   @keyframes jump { 0%,78% { transform:translate(0,40px) rotate(-50deg); opacity:0; } 81% { opacity:1; } 88% { transform:translate(70px,-110px) rotate(0); opacity:1; } 95% { opacity:1; } 98%,100% { transform:translate(140px,50px) rotate(55deg); opacity:0; } }
   .bit { position:fixed; top:-30px; z-index:2147483647; width:13px; height:22px; border-radius:3px; pointer-events:none; }
   footer { justify-content:center; padding:10px 14px 14px; }
-  button { font:inherit; border:0; border-radius:16px; min-height:64px; padding:10px 26px; cursor:pointer; background:linear-gradient(#94193f,#6a0f2b); color:#fff; box-shadow:inset 0 0 0 2px rgba(255,255,255,.35); }
+  button { font:inherit; border:0; border-radius:16px; min-height:64px; padding:10px 26px; cursor:pointer; background:var(--bordo); color:#fff; box-shadow:inset 0 0 0 2px rgba(255,255,255,.35); }
   button:focus-visible { outline:4px solid #fff; outline-offset:2px; }
-  button.go { background:linear-gradient(#6fd0ff,#36a9e1); color:#0c1433; box-shadow:inset 0 0 0 3px #fff; font-size:28px; font-weight:800; flex:1; max-width:420px; }
+  button.go { background:#76B7E6; color:#0c1433; box-shadow:inset 0 0 0 3px #fff; font-size:28px; font-weight:800; flex:1; max-width:420px; }
   button:disabled { filter:saturate(.45) brightness(.55); cursor:default; }
   #menu { min-height:52px; padding:6px 18px; }
   .hit { cursor:pointer; }
   .can { animation:pulse 1.5s ease-in-out infinite; }
   @keyframes pulse { 50% { stroke:#fff3a0; } }
-  @media (max-width:480px) { #score { font-size:18px; gap:12px; padding:2px 10px; white-space:nowrap; } #score b { font-size:26px; } .chip { width:18px; height:18px; margin-right:5px; } #menu { padding:6px 14px; } }
+  @media (max-width:480px) { header { gap:6px; padding:8px; } header > div:last-child { gap:6px; } #tune { padding:6px 12px; } #tune span { display:none; } #score { font-size:16px; gap:9px; padding:2px 8px; white-space:nowrap; } #score b { font-size:26px; } .chip { width:18px; height:18px; margin-right:5px; } #menu { padding:6px 12px; } }
   @media (prefers-reduced-motion:reduce) { .can, .sea, .jump { animation:none; } }
   dialog { border:0; border-radius:22px; padding:24px; border-top:14px solid var(--mavi); box-shadow:inset 0 12px 0 var(--bordo); padding-top:36px; background:#f7fbfe; color:var(--ink); width:min(540px,94vw); max-height:94dvh; overflow:auto; }
   dialog::backdrop { background:rgba(8,8,30,.72); }
@@ -54,18 +73,20 @@
   dialog ul { padding-left:24px; margin:0; }
   .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   dialog button { background:#d6ebf7; color:var(--ink); width:100%; box-shadow:none; }
+  dialog .pick { text-align:left; margin-bottom:8px; font-weight:500; font-size:19px; padding:8px 18px; } dialog .pick b { font-size:21px; }
   dialog button.on { background:var(--bordo); color:#fff; }
   dialog button.go:focus-visible { outline-color:var(--ink); }
-  dialog button.go { max-width:none; background:linear-gradient(#6fd0ff,#36a9e1); color:#0c1433; margin-top:18px; position:sticky; bottom:0; box-shadow:0 12px 0 14px #f7fbfe; }
+  dialog button.go { max-width:none; background:#76B7E6; color:#0c1433; margin-top:18px; position:sticky; bottom:0; box-shadow:0 12px 0 14px #f7fbfe; }
   /* Phone on its side: buttons beside the board, so the board gets the full height. */
   @media (max-height:520px) and (orientation:landscape) {
-    body { display:grid; grid-template-columns:1fr minmax(190px,26vw); grid-template-rows:auto 1fr auto; font-size:18px; }
-    main { grid-column:1; grid-row:1 / 4; padding:6px; }
-    header { grid-column:2; flex-direction:column-reverse; align-items:stretch; padding:8px 10px 0; }
+    body { display:grid; grid-template-columns:auto 1fr minmax(190px,26vw); grid-template-rows:auto 1fr auto; font-size:18px; }
+    #juke { grid-column:1; grid-row:1 / 4; flex-direction:column; width:128px; margin:6px 0 6px 6px; padding:5px; } #tv { width:100%; height:92px; } #song { font-size:15px; } #artist { font-size:13px; } .keys button { min-height:40px; } .keys .wide { grid-template-columns:1fr; } .keys .wide button { min-height:34px; font-size:14px; }
+    main { grid-column:2; grid-row:1 / 4; padding:6px; }
+    header { grid-column:3; flex-direction:column-reverse; align-items:stretch; padding:8px 10px 0; }
     #score { flex-direction:column; gap:0; } #score b { font-size:24px; }
-    #status { grid-column:2; align-self:center; font-size:20px; margin:0 10px; padding:6px 10px; }
-    #score { padding:4px 12px; } #banner { font-size:25px; padding:16px; }
-    footer { grid-column:2; flex-direction:column-reverse; align-items:stretch; padding:0 10px 10px; }
+    #status { grid-column:3; align-self:center; font-size:20px; margin:0 10px; padding:6px 10px; }
+    header > div:last-child button { flex:1; } #score { padding:4px 12px; } #banner { font-size:25px; padding:16px; }
+    footer { grid-column:3; flex-direction:column-reverse; align-items:stretch; padding:0 10px 10px; }
     button, #menu { min-height:48px; padding:4px 12px; } button.go { font-size:24px; min-height:64px; flex:none; }
   }
 </style>
@@ -74,8 +95,11 @@
 <svg id="sky" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
 <header>
   <div id="score"><span><i class="chip" style="background:var(--bordo)"></i><span id="you"></span><b id="s0">0</b></span><span><i class="chip" style="background:var(--mavi)"></i><span id="pc"></span><b id="s1">0</b></span></div>
-  <button id="menu"></button>
+  <div><button id="tune">♫ <span></span></button><button id="menu"></button></div>
 </header>
+<section id="juke" hidden><div id="tv"><div id="yt"></div></div><div id="now"><div aria-live="polite"><div id="song"></div><div id="artist"></div></div>
+  <div class="keys"><button id="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM20 4v16L9 12z"/></svg></button><button id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button><button id="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4zM4 4v16l11-8z"/></svg></button>
+  <div class="wide"><button id="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v3H3zM3 11h18v3H3zM3 17h18v3H3z"/></svg><span></span></button><button id="off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l7 7 7-7 2 2-7 7 7 7-2 2-7-7-7 7-2-2 7-7-7-7z"/></svg><span></span></button></div></div></div></section>
 <main><svg id="svg" role="img" aria-label="Tavla"></svg><div id="banner" hidden></div></main>
 <div id="status" role="status" aria-live="polite"></div>
 <footer><button id="undo"></button><button id="go" class="go"></button></footer>
@@ -86,22 +110,22 @@ const WASM = "AGFzbQEAAAABVw5gAn9/AX9gA39/fwF/YAJ/fwBgAABgAX8AYAN/f38AYAF/AX9gBX
 const TARGET = 5; // match length
 
 const T = {
-  tr: { you:"Siz", pc:"Bilgisayar", menu:"Menü", roll:"Zar At", done:"Tamam", undo:"Geri Al", next:"Devam", start:"Başla",
+  tr: { you:"Siz", pc:"Bilgisayar", menu:"Menü", roll:"Zar At", done:"Tamam", undo:"Geri Al",  cont:"Devam", start:"Başla",
     first:"Kim başlayacak? Zar atın.", youFirst:(a,b)=>`Siz ${a}, bilgisayar ${b}. Siz başlıyorsunuz.`, pcFirst:(a,b)=>`Siz ${a}, bilgisayar ${b}. Bilgisayar başlıyor.`,
     turn:"Sıra sizde. Zar atın.", pick:"Oynamak istediğiniz pula dokunun.", dest:"Şimdi parlayan yere dokunun.", bar:"Önce kırık pulunuzu girin.", confirm:"Bitti mi? Tamam'a basın.",
     none:(a,b)=>`Gele! ${a}-${b} ile oynayacak hamle yok. Sıra rakibe geçiyor.`, shut:"Kapılar kapalı, oynayacak hamle yok. Sıra rakibe geçiyor.", pcShut:"Rakibin oynayacak hamlesi yok. Sıra sizde!", pcRoll:"Bilgisayar zar atıyor…", think:"Bilgisayar düşünüyor…", pcMove:(a,b)=>`Bilgisayar ${a}-${b} attı, oynuyor.`, pcNone:(a,b)=>`Rakip ${a}-${b} attı: Gele! Sıra sizde.`,
     cheer:"Bize her yer Trabzon!", win:"Tebrikler, kazandınız!", lose:"Bu eli bilgisayar kazandı.", mars:"Mars! 2 sayı.", one:"1 sayı.", matchWin:"Şampiyon sizsiniz! 🏆", matchLose:"Maçı bilgisayar aldı.", again:"Yeni El", newMatch:"Yeni Maç",
     level:"Zorluk", levels:["Kolay","Orta","Zor","Usta"], lang:"Dil", help:"Nasıl oynanır?", close:"Oyuna Dön",
     rules:["Bordo pullar sizin, mavi pullar bilgisayarın. Pullarınızı sağ alttaki evinize getirip toplayın.","Telefon dik tutulursa eviniz sol alttadır.","Önce pula, sonra parlayan yere dokunun.","Yanlış oynarsanız Geri Al'a basın.","Beş sayıya ulaşan maçı kazanır. Mars 2 sayıdır.","Zarlar tamamen rastgeledir. Bilgisayar zarları önceden bilmez."],
-    resign:"Yeni maç başlat", sure:"Skor sıfırlanacak. Emin misiniz?", yes:"Evet, yeni maç", no:"Hayır" },
-  en: { you:"You", pc:"Computer", menu:"Menu", roll:"Roll Dice", done:"Done", undo:"Undo", next:"Continue", start:"Start",
+    music:"Müzik", list:"Liste", off:"Kapat", prev:"Önceki şarkı", next:"Sonraki şarkı", play:"Çal", pause:"Duraklat", anthems:"Trabzonspor Marşları", folk:"Karadeniz Şarkıları", tapVideo:"Başlamazsa videodaki ▶ işaretine dokunun.", noNet:"Müzik için internet gerekli.", back:"Oyuna Dön", resign:"Yeni maç başlat", sure:"Skor sıfırlanacak. Emin misiniz?", yes:"Evet, yeni maç", no:"Hayır" },
+  en: { you:"You", pc:"Computer", menu:"Menu", roll:"Roll Dice", done:"Done", undo:"Undo",  cont:"Continue", start:"Start",
     first:"Who goes first? Roll the dice.", youFirst:(a,b)=>`You ${a}, computer ${b}. You go first.`, pcFirst:(a,b)=>`You ${a}, computer ${b}. Computer goes first.`,
     turn:"Your turn. Roll the dice.", pick:"Tap the checker you want to move.", dest:"Now tap a glowing spot.", bar:"Bring in your hit checker first.", confirm:"Finished? Press Done.",
     none:(a,b)=>`${a}-${b}: no possible moves. Turn goes to your opponent.`, shut:"All points are closed, no possible moves. Turn goes to your opponent.", pcShut:"Your opponent has no possible moves. Your turn!", pcRoll:"Computer is rolling…", think:"Computer is thinking…", pcMove:(a,b)=>`Computer rolled ${a}-${b} and is moving.`, pcNone:(a,b)=>`Opponent rolled ${a}-${b}: no possible moves. Your turn!`,
     cheer:"Bize her yer Trabzon!", win:"Well done, you won!", lose:"The computer won this game.", mars:"Gammon! 2 points.", one:"1 point.", matchWin:"You are the champion! 🏆", matchLose:"The computer won the match.", again:"Next Game", newMatch:"New Match",
     level:"Difficulty", levels:["Easy","Medium","Hard","Master"], lang:"Language", help:"How to play", close:"Back to Game",
     rules:["The claret checkers are yours, the blue ones are the computer's. Bring them home to the bottom right, then take them off.","If the phone is upright, home is at the bottom left.","Tap a checker, then tap a glowing spot.","Made a mistake? Press Undo.","First to five points wins the match. A gammon counts 2.","The dice are completely random. The computer never knows them in advance."],
-    resign:"Start a new match", sure:"The score will be reset. Are you sure?", yes:"Yes, new match", no:"No" },
+    music:"Music", list:"Songs", off:"Close", prev:"Previous song", next:"Next song", play:"Play", pause:"Pause", anthems:"Trabzonspor Anthems", folk:"Black Sea Songs", tapVideo:"If it does not start, tap ▶ on the video.", noNet:"Music needs the internet.", back:"Back to Game", resign:"Start a new match", sure:"The score will be reset. Are you sure?", yes:"Yes, new match", no:"No" },
 };
 const $ = id => document.getElementById(id);
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -129,7 +153,7 @@ const full = (a, b) => a === b ? [a,a,a,a] : [a,b];
 // ---------- state ----------
 const START = () => { const s = Array(25).fill(0); s[5]=5; s[7]=3; s[12]=5; s[23]=2; return { me:s, opp:[...s] }; };
 // phase: first (roll for start) | roll | move | none | bot | over
-let S = { lang:"tr", level:1, score:[0,0], b:START(), phase:"first", dice:[], rest:[], hist:[], starter:null, seen:false };
+let S = { lang:"tr", level:1, score:[0,0], b:START(), phase:"first", dice:[], rest:[], hist:[], starter:null, seen:false, song:0 };
 let sel = null, busy = false, trail = [];
 function save() { try { localStorage.setItem("tavla", JSON.stringify(S)); } catch {} }
 function restore() { try { const v = JSON.parse(localStorage.getItem("tavla")); if (v && v.b && v.b.me.length === 25) S = { ...S, ...v }; } catch {} }
@@ -149,28 +173,28 @@ function place(mine, i, k) { // k-th checker on a slot of one side
 const upright = (x, y) => portrait() ? ` transform="rotate(-90 ${x} ${y})"` : "";
 const STAR = Array.from({ length:10 }, (_, i) => { const r = i % 2 ? 4.6 : 11, a = Math.PI * (i / 5 - .5); return `${(r*Math.cos(a)).toFixed(1)},${(r*Math.sin(a)).toFixed(1)}`; }).join(" ");
 const FISH = "M-12 0C-6-7 4-7 9-1L15-6L14 0L15 6L9 1C4 7-6 7-12 0Z"; // hamsi
-function checker(x, y, mine, cls = "", ring = "", plain = false) {
+function checker(x, y, mine, cls = "", ring = "") {
   return `<g><ellipse cx="${x+2}" cy="${y+4}" rx="${R-1}" ry="${R-2}" fill="#0c1433" fill-opacity=".3"/><circle cx="${x}" cy="${y}" r="${R-1}" fill="url(#${mine ? "bo" : "ma"})" stroke="#fff" stroke-width="3"/>` +
     `<circle cx="${x}" cy="${y}" r="${R-8}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.8"/>` +
     (ring ? `<circle cx="${x}" cy="${y}" r="${R+3}" fill="none" stroke="#1c1030" stroke-width="2.5"/><circle class="${cls}" cx="${x}" cy="${y}" r="${R-1}" fill="none" stroke="${ring}" stroke-width="7"/>` : "") +
-    (plain ? "" : `<g${upright(x, y)}>${mine ? `<polygon transform="translate(${x} ${y})" points="${STAR}" fill="#fff"/>` : `<path transform="translate(${x} ${y})" d="${FISH}" fill="#fff"/><circle cx="${x-7}" cy="${y-1}" r="1.5" fill="#0b5c8a"/>`}</g>`) + `</g>`;
+    `</g>`;
 }
 function scarf(x, words) { // runs along the short side of the board; upright when the phone is
   let h = "";
-  for (let i = 0; i < 23; i++) h += `<path d="M${x+4+i*3.6} 14v-13M${x+4+i*3.6} ${H-14}v13" stroke="${i % 2 ? "#36a9e1" : "#fff"}" stroke-width="2.4"/>`;
-  h += `<rect x="${x}" y="12" width="86" height="${H-24}" rx="5" fill="#7d1433"/><rect x="${x+9}" y="12" width="9" height="${H-24}" fill="#36a9e1"/><rect x="${x+68}" y="12" width="9" height="${H-24}" fill="#36a9e1"/>`;
-  for (const y of [26, 48, H-60, H-38]) h += `<rect x="${x}" y="${y}" width="86" height="12" fill="#36a9e1"/>`;
+  for (let i = 0; i < 23; i++) h += `<path d="M${x+4+i*3.6} 14v-13M${x+4+i*3.6} ${H-14}v13" stroke="${i % 2 ? "#76B7E6" : "#fff"}" stroke-width="2.4"/>`;
+  h += `<rect x="${x}" y="12" width="86" height="${H-24}" rx="5" fill="#5B1128"/><rect x="${x+9}" y="12" width="9" height="${H-24}" fill="#76B7E6"/><rect x="${x+68}" y="12" width="9" height="${H-24}" fill="#76B7E6"/>`;
+  for (const y of [26, 48, H-60, H-38]) h += `<rect x="${x}" y="${y}" width="86" height="12" fill="#76B7E6"/>`;
   return h + `<text x="${x+43}" y="${H/2}" transform="rotate(-90 ${x+43} ${H/2})" text-anchor="middle" dominant-baseline="central" font-size="36" font-weight="900" textLength="500" lengthAdjust="spacingAndGlyphs" fill="#fff">${words}</text>`;
 }
-const DEFS = `<defs><radialGradient id="bo" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#b8325a"/><stop offset=".55" stop-color="#7d1433"/><stop offset="1" stop-color="#4b0a1e"/></radialGradient>
-<radialGradient id="ma" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#8fdcff"/><stop offset=".55" stop-color="#2b9fd9"/><stop offset="1" stop-color="#0f6ea3"/></radialGradient>
-<linearGradient id="fr" x2="1" y2="1"><stop offset="0" stop-color="#9c1f47"/><stop offset=".5" stop-color="#6a0f2b"/><stop offset="1" stop-color="#8d1a3e"/></linearGradient>
+const DEFS = `<defs><radialGradient id="bo" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#74304a"/><stop offset=".45" stop-color="#5B1128"/></radialGradient>
+<radialGradient id="ma" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#a5d2f1"/><stop offset=".45" stop-color="#76B7E6"/></radialGradient>
+<linearGradient id="fr" x2="1" y2="1"><stop offset="0" stop-color="#6b1a34"/><stop offset=".3" stop-color="#5B1128"/></linearGradient>
 <linearGradient id="fe" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fc"/><stop offset=".5" stop-color="#dfebf4"/><stop offset="1" stop-color="#f3f8fc"/></linearGradient></defs>`;
 const PIPS = { 1:[[0,0]], 2:[[-1,-1],[1,1]], 3:[[-1,-1],[0,0],[1,1]], 4:[[-1,-1],[1,-1],[-1,1],[1,1]], 5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]], 6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]] };
 function dieSvg(x, y, n, mine, used) {
   const s = 66;
-  return `<g opacity="${used ? .35 : 1}"><rect x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" rx="13" fill="${mine ? "#fff" : "#1580b8"}" stroke="${mine ? "#7d1433" : "#fff"}" stroke-width="3.5"/>` +
-    PIPS[n].map(([a,b]) => `<circle cx="${x+a*18}" cy="${y+b*18}" r="7" fill="${mine ? "#7d1433" : "#fff"}"/>`).join("") + `</g>`;
+  return `<g opacity="${used ? .35 : 1}"><rect x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" rx="13" fill="${mine ? "#fff" : "#76B7E6"}" stroke="${mine ? "#5B1128" : "#fff"}" stroke-width="3.5"/>` +
+    PIPS[n].map(([a,b]) => `<circle cx="${x+a*18}" cy="${y+b*18}" r="7" fill="#5B1128"/>`).join("") + `</g>`;
 }
 function options() { // for the chosen checker: slot -> list of steps
   const out = {};
@@ -191,14 +215,14 @@ function draw() {
   const box = $("svg").getBoundingClientRect(), M = (po ? box.height / box.width : box.width / box.height) >= (W + 200) / H ? 100 : 0;
   $("svg").setAttribute("viewBox", po ? `0 ${-M} ${H} ${W+2*M}` : `${-M} 0 ${W+2*M} ${H}`);
   let h = DEFS + (M ? scarf(-95, "BİZE HER YER TRABZON") + scarf(W + 9, "KARADENİZ FIRTINASI") : "") +
-    `<rect width="${W}" height="${H}" rx="16" fill="url(#fr)"/><rect x="4" y="4" width="${W-8}" height="${H-8}" rx="13" fill="none" stroke="#36a9e1" stroke-width="4"/>`;
+    `<rect width="${W}" height="${H}" rx="16" fill="url(#fr)"/><rect x="4" y="4" width="${W-8}" height="${H-8}" rx="13" fill="none" stroke="#76B7E6" stroke-width="4"/>`;
   for (const c of [0, 7]) h += `<rect x="${X0+C*c}" y="${Y0-4}" width="${C*6}" height="${H-2*Y0+8}" rx="4" fill="url(#fe)"/>`;
-  for (const c of [2.5, 9.5]) h += `<text x="${col(c)}" y="${H/2}"${upright(col(c), H/2)} text-anchor="middle" dominant-baseline="central" font-size="118" font-weight="900" fill="${c < 5 ? "#36a9e1" : "#7d1433"}" fill-opacity=".16">61</text>`;
-  for (const y of [H/2-150, H/2, H/2+150]) h += `<polygon transform="translate(${col(6)} ${y}) scale(1.5)" points="${STAR}" fill="#36a9e1" fill-opacity=".5"/>`;
-  h += `<rect x="${col(13)-24}" y="${Y0-4}" width="64" height="${H/2-Y0-10}" rx="8" fill="#3c0718" stroke="#36a9e1" stroke-width="2"/><rect x="${col(13)-24}" y="${H/2+14}" width="64" height="${H/2-Y0-10}" rx="8" fill="#3c0718" stroke="#36a9e1" stroke-width="2"/>`;
+  for (const c of [2.5, 9.5]) h += `<text x="${col(c)}" y="${H/2}"${upright(col(c), H/2)} text-anchor="middle" dominant-baseline="central" font-size="118" font-weight="900" fill="${c < 5 ? "#76B7E6" : "#5B1128"}" fill-opacity=".16">61</text>`;
+  for (const y of [H/2-150, H/2, H/2+150]) h += `<polygon transform="translate(${col(6)} ${y}) scale(1.5)" points="${STAR}" fill="#76B7E6" fill-opacity=".8"/>`;
+  h += `<rect x="${col(13)-24}" y="${Y0-4}" width="64" height="${H/2-Y0-10}" rx="8" fill="#3c0718" stroke="#76B7E6" stroke-width="2"/><rect x="${col(13)-24}" y="${H/2+14}" width="64" height="${H/2-Y0-10}" rx="8" fill="#3c0718" stroke="#76B7E6" stroke-width="2"/>`;
   for (let i = 0; i < 24; i++) {
     const x = col(colOf(i)), low = i < 12, base = low ? H - Y0 + 4 : Y0 - 4, tip = low ? H - 285 : 285;
-    h += `<path d="M${x-28} ${base}L${x+28} ${base}L${x} ${tip}Z" fill="${i % 2 ? "#7cc3e8" : "#c4708a"}" stroke="${i % 2 ? "#36a9e1" : "#7d1433"}" stroke-width="2"/>`;
+    h += `<path d="M${x-28} ${base}L${x+28} ${base}L${x} ${tip}Z" fill="${i % 2 ? "#76B7E6" : "#5B1128"}" stroke="#fff" stroke-width="1"/>`;
   }
   const can = my ? new Set(steps(b, S.rest).map(s => s[0])) : new Set(), opt = my ? options() : {};
   for (const mine of [true, false]) {
@@ -210,13 +234,13 @@ function draw() {
         let ring = "", cls = "";
         if (last && mine && can.has(i)) { ring = sel === i ? "#17a34a" : "#ffb300"; if (sel !== i) cls = "can"; }
         if (last && !mine && trail.includes(i)) ring = "#ff7a1a";
-        h += checker(x, y, mine, cls, ring, last && n > show);
-        if (last && n > show) h += `<text x="${x}" y="${y}"${upright(x, y)} text-anchor="middle" dominant-baseline="central" font-size="30" font-weight="900" fill="#fff">${n}</text>`;
+        h += checker(x, y, mine, cls, ring);
+        if (last && n > show) h += `<text x="${x}" y="${y}"${upright(x, y)} text-anchor="middle" dominant-baseline="central" font-size="32" font-weight="900" fill="${mine ? "#fff" : "#5B1128"}">${n}</text>`;
       }
     }
     for (let k = 0; k < 15 - left(side); k++) {
       const [x, y] = place(mine, -1, k);
-      h += `<rect x="${x-26}" y="${y-7}" width="52" height="14" rx="4" fill="${mine ? "#a3224b" : "#36a9e1"}" stroke="#fff" stroke-width="1.8"/>`;
+      h += `<rect x="${x-26}" y="${y-7}" width="52" height="14" rx="4" fill="${mine ? "#5B1128" : "#76B7E6"}" stroke="#fff" stroke-width="1.8"/>`;
     }
   }
   for (const k in opt) {
@@ -245,11 +269,11 @@ function draw() {
   }
   $("svg").innerHTML = `<g${po ? ` transform="translate(${H} 0) rotate(90)"` : ""}>${h}</g>`;
   document.documentElement.lang = S.lang;
-  $("you").textContent = L.you; $("pc").textContent = L.pc; $("menu").textContent = L.menu; $("undo").textContent = L.undo;
+  $("you").textContent = L.you; $("pc").textContent = L.pc; $("menu").textContent = L.menu; labels(); $("undo").textContent = L.undo;
   $("s0").textContent = S.score[0]; $("s1").textContent = S.score[1];
   $("undo").disabled = !(my && S.hist.length);
   const go = $("go"), waiting = my && steps(b, S.rest).length > 0;
-  go.textContent = { first:L.roll, roll:L.roll, move:L.done, over:L.next }[S.phase] || L.roll;
+  go.textContent = { first:L.roll, roll:L.roll, move:L.done, over:L.cont }[S.phase] || L.roll;
   go.disabled = busy || waiting || ["bot", "opened", "none", "shut"].includes(S.phase);
   if (my) say(!waiting ? L.confirm : sel !== null ? L.dest : b.me[24] ? L.bar : L.pick);
 }
@@ -378,7 +402,7 @@ function confetti(n) {
   if (!Element.prototype.animate || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
   for (let i = 0; i < n; i++) {
     const e = document.createElement("i"); e.className = "bit";
-    e.style.cssText = `left:${Math.random()*100}%;background:${["#a3224b","#36a9e1","#fff","#ffd23f"][i % 7 ? i % 2 : 2 + i % 2]}`;
+    e.style.cssText = `left:${Math.random()*100}%;background:${["#5B1128","#76B7E6","#fff","#D29D3F"][i % 7 ? i % 2 : 2 + i % 2]}`;
     $("dlg").append(e);
     e.animate([{ transform:"none" }, { transform:`translate(${Math.random()*160-80}px,${innerHeight+80}px) rotate(${Math.random()*1400-700}deg)` }], { duration:2600+Math.random()*2600, delay:Math.random()*1500, fill:"both", easing:"cubic-bezier(.3,.2,.7,1)" }).onfinish = () => e.remove();
   }
@@ -387,18 +411,18 @@ function scenery() {
   let seed = 61; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const ridge = (y, amp, fill) => { let d = `M0 1000V${y}`; for (let x = 0; x <= 1600; x += 80) d += `L${x} ${(y - r()*amp - (x/80 % 2 ? amp*.6 : 0)).toFixed(0)}`; return `<path d="${d}V1000Z" fill="${fill}"/>`; };
   const wave = (y, fill, cls) => { let d = `M-120 1000V${y}`; for (let x = -120; x < 1800; x += 60) d += `q15 -20 30 0t30 0`; return `<path class="sea ${cls}" d="${d}V1000Z" fill="${fill}"/>`; };
-  let h = `<defs><linearGradient id="g1" x2="0" y2="1"><stop offset="0" stop-color="#0a1030"/><stop offset=".45" stop-color="#3b0f35"/><stop offset=".72" stop-color="#8d1a3e"/><stop offset="1" stop-color="#36a9e1"/></linearGradient><linearGradient id="g2" x2="0" y2="1"><stop offset="0" stop-color="#d8f2ff" stop-opacity=".5"/><stop offset="1" stop-color="#d8f2ff" stop-opacity="0"/></linearGradient></defs><rect width="1600" height="1000" fill="url(#g1)"/>`;
+  let h = `<defs><linearGradient id="g1" x2="0" y2="1"><stop offset="0" stop-color="#0a1030"/><stop offset=".45" stop-color="#3b0f35"/><stop offset=".72" stop-color="#5B1128"/><stop offset="1" stop-color="#76B7E6"/></linearGradient><linearGradient id="g2" x2="0" y2="1"><stop offset="0" stop-color="#d8f2ff" stop-opacity=".5"/><stop offset="1" stop-color="#d8f2ff" stop-opacity="0"/></linearGradient></defs><rect width="1600" height="1000" fill="url(#g1)"/>`;
   for (let i = 0; i < 90; i++) h += `<circle cx="${(r()*1600).toFixed(0)}" cy="${(r()*430).toFixed(0)}" r="${(r()*1.8+.6).toFixed(1)}" fill="#fff" fill-opacity="${(r()*.6+.3).toFixed(2)}"/>`;
   h += ridge(640, 190, "#4a1238") + ridge(730, 150, "#2f0e30") + ridge(800, 90, "#1a0b28");
   for (const [x, k] of [[150, 1], [640, .7], [960, .7], [1450, 1]]) { // floodlights
     h += `<path d="M${x} ${250}L${x-230*k} 900H${x+230*k}Z" fill="url(#g2)"/><path d="M${x-7} 250h14l8 640h-30z" fill="#0b0a20"/><rect x="${x-62*k}" y="${205}" width="${124*k}" height="58" rx="8" fill="#0b0a20"/>`;
     for (let i = 0; i < 8; i++) h += `<circle cx="${x+(i%4*2-3)*15*k}" cy="${i < 4 ? 220 : 247}" r="${9*k}" fill="#f4fcff"/>`;
   }
-  for (let i = 0; i < 260; i++) h += `<circle cx="${(r()*1600).toFixed(0)}" cy="${(r()*75+812).toFixed(0)}" r="7" fill="${["#a3224b","#36a9e1","#7d1433","#8fdcff"][i%4]}"/>`; // the crowd
-  for (let i = 0; i < 9; i++) { const x = 60 + i*185, c = i % 2; h += `<path d="M${x} 860V735" stroke="#fff" stroke-width="4"/><path d="M${x} 735q22 -14 44 0t44 0v${28}q-22 14 -44 0t-44 0z" fill="${c ? "#36a9e1" : "#a3224b"}"/><path d="M${x} 763q22 -14 44 0t44 0v28q-22 14 -44 0t-44 0z" fill="${c ? "#a3224b" : "#36a9e1"}"/>`; }
-  h += wave(890, "#1c86bd", "");
+  for (let i = 0; i < 260; i++) h += `<circle cx="${(r()*1600).toFixed(0)}" cy="${(r()*75+812).toFixed(0)}" r="7" fill="${["#5B1128","#76B7E6","#5B1128","#fff"][i%4]}"/>`; // the crowd
+  for (let i = 0; i < 9; i++) { const x = 60 + i*185, c = i % 2; h += `<path d="M${x} 860V735" stroke="#fff" stroke-width="4"/><path d="M${x} 735q22 -14 44 0t44 0v${28}q-22 14 -44 0t-44 0z" fill="${c ? "#76B7E6" : "#5B1128"}"/><path d="M${x} 763q22 -14 44 0t44 0v28q-22 14 -44 0t-44 0z" fill="${c ? "#5B1128" : "#76B7E6"}"/>`; }
+  h += wave(890, "#76B7E6", "");
   for (const [x, d] of [[520, 0], [760, 4], [1000, 8]]) h += `<g transform="translate(${x} 910) scale(2.4)"><path class="jump" style="animation-delay:${d}s" d="${FISH}" fill="#d9e8f2" stroke="#4b6b80"/></g>`;
-  $("sky").innerHTML = h + wave(925, "#0f5f92", "b") + wave(962, "#0a3f6b", "");
+  $("sky").innerHTML = h + wave(925, "#4d8fc2", "b") + wave(962, "#2c6699", "");
 }
 function nextGame() {
   $("dlg").close();
@@ -408,6 +432,76 @@ function nextGame() {
   if (match) { S.phase = "first"; save(); draw(); say(t().first); } else begin(S.starter);
 }
 function newMatch() { S.score = [TARGET, 0]; nextGame(); }
+
+// ---------- jukebox (YouTube's own player: needs the internet and stays visible while it plays) ----------
+const SONGS = [ // [YouTube id, song, artist]; the first ANTHEMS are Trabzonspor's
+  ["yllxY_Pew6A", "Trabzonspor Resmi Marşı", "Apolas Lermi"],
+  ["DwLG0RrYSeA", "Dalga Dalga Fırtına", "Trabzonspor"],
+  ["1Lmq5liTghI", "Bize Her Yer Trabzon", "İslam Yıldız"],
+  ["fWpaGGWgPnk", "İnadıyla Şampiyon", "Trabzonspor"],
+  ["8lNmIqlSk18", "50. Yıl Marşı", "Trabzonspor"],
+  ["QX6feaTPJDI", "50. Yıl Efsane Marşı", "Trabzonspor"],
+  ["JXplaWPJQ08", "Trabzonspor", "Erkan Ocaklı"],
+  ["oSOdRvoWzZ8", "Çay Elinden Öteye", "Şevval Sam & Onay Şahin"],
+  ["85ly966meHk", "Divane Aşık", "Kazım Koyuncu"],
+  ["z4UE5WzBSOU", "Cerrahpaşa", "Volkan Konak"],
+  ["LhyqOIZmt1U", "Trabzon Kol Bastısı", "Erkan Ocaklı"],
+  ["RNqooeN8CbU", "Yüksek Dağlara Doğru", "Koliva"],
+  ["UHyuF6vNqbY", "Duman Aldı Dağlara", "Resul Dindar"],
+  ["nqREZpo2xKU", "Deniz Üstünde Fener", "Selçuk Balcı"],
+  ["HjJdZsN_tQk", "Mimoza Çiçeğim", "Volkan Konak"],
+  ["ifNXr5AKx30", "Rapatma", "Fuat Saka"],
+  ["6LhQDQadNBo", "Oy Oy Sevduğum", "Koliva"],
+  ["ffxK60IOSxU", "Nurcanım", "Davut Güloğlu"],
+  ["6SZJRBa3LWs", "Hoptek Kolbastı", "Sinan Yılmaz"],
+  ["aSGmbq3Kof0", "Sevduğum Diyeceğum", "Resul Dindar"],
+  ["ci5aKNoPW5E", "Yarim Yarim", "Volkan Konak"],
+  ["VtyTLni5gu0", "Katula Katula", "Davut Güloğlu"],
+  ["Wt4yjsrmiog", "Geliyorum Yar", "Ekin Uzunlar"],
+], ANTHEMS = 7;
+let tube = null, ready = false, playing = false, failed = 0, nudge = 0;
+function labels() {
+  const L = t(), song = SONGS[S.song] || SONGS[S.song = 0];
+  $("tune").querySelector("span").textContent = L.music; $("tune").setAttribute("aria-label", L.music);
+  for (const k of ["prev", "next", "list", "off"]) { $(k).setAttribute("aria-label", L[k]); const e = $(k).querySelector("span"); if (e) e.textContent = L[k]; }
+  $("play").setAttribute("aria-label", playing ? L.pause : L.play);
+  $("play").querySelector("path").setAttribute("d", playing ? "M5 4h5v16H5zM14 4h5v16h-5z" : "M6 3v18l15-9z");
+  $("song").textContent = song[1]; $("artist").textContent = song[2];
+}
+function hint(text) { $("artist").textContent = text; }
+function playSong(i) {
+  S.song = (i + SONGS.length) % SONGS.length; save(); labels();
+  if (!navigator.onLine) return hint(t().noNet);
+  if (ready) tube.loadVideoById(SONGS[S.song][0]);
+  clearTimeout(nudge); nudge = setTimeout(() => { if (!playing && !$("juke").hidden) hint(ready ? t().tapVideo : t().noNet); }, 6000);
+}
+function musicOn() {
+  if (!$("juke").hidden) return musicOff();
+  $("juke").hidden = false; failed = 0; if (!busy) draw();
+  playSong(S.song);
+  if (tube || !navigator.onLine) return;
+  window.onYouTubeIframeAPIReady = () => {
+    tube = new YT.Player("yt", { width:"100%", height:"100%", videoId:SONGS[S.song][0], playerVars:{ autoplay:1, playsinline:1, rel:0 }, events:{
+      onReady() { ready = true; if ($("juke").hidden) tube.stopVideo(); else if ((tube.getVideoData() || {}).video_id !== SONGS[S.song][0]) tube.loadVideoById(SONGS[S.song][0]); else tube.playVideo(); },
+      onStateChange(e) {
+        if (e.data === 0) return playSong(S.song + 1); // finished: next one
+        playing = e.data === 1 || e.data === 3; if (e.data === 1) failed = 0;
+        labels();
+      },
+      onError() { if (++failed < SONGS.length) playSong(S.song + 1); else hint(t().noNet); }, // removed or blocked: skip it
+    } });
+  };
+  if (window.YT && YT.Player) window.onYouTubeIframeAPIReady();
+  else if (!$("ytapi")) { const e = document.createElement("script"); e.id = "ytapi"; e.src = "https://www.youtube.com/iframe_api"; e.onerror = () => { e.remove(); hint(t().noNet); }; document.head.append(e); }
+}
+function musicOff() { clearTimeout(nudge); if (ready) tube.stopVideo(); playing = false; $("juke").hidden = true; labels(); if (!busy) draw(); }
+function songList() {
+  const L = t(), rows = (from, to) => SONGS.slice(from, to).map((x, i) => `<button data-song="${from+i}" class="pick${from+i === S.song ? " on" : ""}"><b>${x[1]}</b><br>${x[2]}</button>`).join("");
+  open(`<h3 style="margin-top:0">${L.anthems}</h3>${rows(0, ANTHEMS)}<h3>${L.folk}</h3>${rows(ANTHEMS)}<button class="go" data-do="shut">${L.back}</button>`);
+}
+$("tune").onclick = musicOn; $("off").onclick = musicOff; $("list").onclick = songList;
+$("prev").onclick = () => playSong(S.song - 1); $("next").onclick = () => playSong(S.song + 1);
+$("play").onclick = () => { if (!ready) return playSong(S.song); if (playing) tube.pauseVideo(); else tube.playVideo(); };
 
 // ---------- menu ----------
 function open(html) { const d = $("dlg"); d.innerHTML = html; if (!d.open) d.showModal(); const g = d.querySelector(".go"); g.focus({ preventScroll:true }); d.scrollTop = 0; }
@@ -424,7 +518,9 @@ function speak() { // status line for a phase entered without an action
 }
 $("dlg").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  const { level, lang, do:act } = b.dataset;
+  const { level, lang, song, do:act } = b.dataset;
+  if (song) { $("dlg").close(); playSong(+song); }
+  if (act === "shut") $("dlg").close();
   if (level) { S.level = +level; save(); menu(); }
   if (lang) { S.lang = lang; save(); draw(); speak(); menu(); }
   if (act === "close") { S.seen = true; save(); $("dlg").close(); }
