@@ -117,7 +117,7 @@ const T = {
     cheer:"Bize her yer Trabzon!", win:"Tebrikler, kazandınız!", lose:"Bu eli bilgisayar kazandı.", mars:"Mars! 2 sayı.", one:"1 sayı.", matchWin:"Şampiyon sizsiniz! 🏆", matchLose:"Maçı bilgisayar aldı.", again:"Yeni El", newMatch:"Yeni Maç",
     level:"Zorluk", levels:["Kolay","Orta","Zor","Usta"], lang:"Dil", help:"Nasıl oynanır?", close:"Oyuna Dön",
     rules:["Bordo pullar sizin, mavi pullar bilgisayarın. Pullarınızı sağ alttaki evinize getirip toplayın.","Telefon dik tutulursa eviniz sol alttadır.","Önce pula, sonra parlayan yere dokunun.","Yanlış oynarsanız Geri Al'a basın.","Beş sayıya ulaşan maçı kazanır. Mars 2 sayıdır.","Zarlar tamamen rastgeledir. Bilgisayar zarları önceden bilmez."],
-    music:"Müzik", list:"Liste", off:"Kapat", prev:"Önceki şarkı", next:"Sonraki şarkı", play:"Çal", pause:"Duraklat", anthems:"Trabzonspor Marşları", folk:"Karadeniz Şarkıları", tapVideo:"Başlamazsa videodaki ▶ işaretine dokunun.", noNet:"Müzik için internet gerekli.", back:"Oyuna Dön", resign:"Yeni maç başlat", sure:"Skor sıfırlanacak. Emin misiniz?", yes:"Evet, yeni maç", no:"Hayır" },
+    music:"Müzik", list:"Liste", off:"Kapat", prev:"Önceki şarkı", next:"Sonraki şarkı", play:"Çal", pause:"Duraklat", anthems:"Trabzonspor Marşları", folk:"Karadeniz Şarkıları", tapVideo:"Birazdan başlar. Reklam çıkarsa bitince çalar. Başlamazsa videoya dokunun.", noNet:"Müzik için internet gerekli.", back:"Oyuna Dön", resign:"Yeni maç başlat", sure:"Skor sıfırlanacak. Emin misiniz?", yes:"Evet, yeni maç", no:"Hayır" },
   en: { you:"You", pc:"Computer", menu:"Menu", roll:"Roll Dice", done:"Done", undo:"Undo",  cont:"Continue", start:"Start",
     first:"Who goes first? Roll the dice.", youFirst:(a,b)=>`You ${a}, computer ${b}. You go first.`, pcFirst:(a,b)=>`You ${a}, computer ${b}. Computer goes first.`,
     turn:"Your turn. Roll the dice.", pick:"Tap the checker you want to move.", dest:"Now tap a glowing spot.", bar:"Bring in your hit checker first.", confirm:"Finished? Press Done.",
@@ -125,7 +125,7 @@ const T = {
     cheer:"Bize her yer Trabzon!", win:"Well done, you won!", lose:"The computer won this game.", mars:"Gammon! 2 points.", one:"1 point.", matchWin:"You are the champion! 🏆", matchLose:"The computer won the match.", again:"Next Game", newMatch:"New Match",
     level:"Difficulty", levels:["Easy","Medium","Hard","Master"], lang:"Language", help:"How to play", close:"Back to Game",
     rules:["The claret checkers are yours, the blue ones are the computer's. Bring them home to the bottom right, then take them off.","If the phone is upright, home is at the bottom left.","Tap a checker, then tap a glowing spot.","Made a mistake? Press Undo.","First to five points wins the match. A gammon counts 2.","The dice are completely random. The computer never knows them in advance."],
-    music:"Music", list:"Songs", off:"Close", prev:"Previous song", next:"Next song", play:"Play", pause:"Pause", anthems:"Trabzonspor Anthems", folk:"Black Sea Songs", tapVideo:"If it does not start, tap ▶ on the video.", noNet:"Music needs the internet.", back:"Back to Game", resign:"Start a new match", sure:"The score will be reset. Are you sure?", yes:"Yes, new match", no:"No" },
+    music:"Music", list:"Songs", off:"Close", prev:"Previous song", next:"Next song", play:"Play", pause:"Pause", anthems:"Trabzonspor Anthems", folk:"Black Sea Songs", tapVideo:"Starting soon. An advert may play first. If nothing happens, tap the video.", noNet:"Music needs the internet.", back:"Back to Game", resign:"Start a new match", sure:"The score will be reset. Are you sure?", yes:"Yes, new match", no:"No" },
 };
 const $ = id => document.getElementById(id);
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -481,8 +481,9 @@ function musicOn() {
   playSong(S.song);
   if (tube || !navigator.onLine) return;
   window.onYouTubeIframeAPIReady = () => {
+    if (tube || $("juke").hidden) return;
     tube = new YT.Player("yt", { width:"100%", height:"100%", videoId:SONGS[S.song][0], playerVars:{ autoplay:1, playsinline:1, rel:0 }, events:{
-      onReady() { ready = true; if ($("juke").hidden) tube.stopVideo(); else if ((tube.getVideoData() || {}).video_id !== SONGS[S.song][0]) tube.loadVideoById(SONGS[S.song][0]); else tube.playVideo(); },
+      onReady() { ready = true; if ((tube.getVideoData() || {}).video_id !== SONGS[S.song][0]) tube.loadVideoById(SONGS[S.song][0]); else tube.playVideo(); },
       onStateChange(e) {
         if (e.data === 0) return playSong(S.song + 1); // finished: next one
         playing = e.data === 1 || e.data === 3; if (e.data === 1) failed = 0;
@@ -494,7 +495,8 @@ function musicOn() {
   if (window.YT && YT.Player) window.onYouTubeIframeAPIReady();
   else if (!$("ytapi")) { const e = document.createElement("script"); e.id = "ytapi"; e.src = "https://www.youtube.com/iframe_api"; e.onerror = () => { e.remove(); hint(t().noNet); }; document.head.append(e); }
 }
-function musicOff() { clearTimeout(nudge); if (ready) tube.stopVideo(); playing = false; $("juke").hidden = true; labels(); if (!busy) draw(); }
+function musicOff() { clearTimeout(nudge); if (tube) try { tube.destroy(); } catch {} // removing the player also silences an advert
+  tube = null; ready = playing = false; $("tv").innerHTML = `<div id="yt"></div>`; $("juke").hidden = true; labels(); if (!busy) draw(); }
 function songList() {
   const L = t(), rows = (from, to) => SONGS.slice(from, to).map((x, i) => `<button data-song="${from+i}" class="pick${from+i === S.song ? " on" : ""}"><b>${x[1]}</b><br>${x[2]}</button>`).join("");
   open(`<h3 style="margin-top:0">${L.anthems}</h3>${rows(0, ANTHEMS)}<h3>${L.folk}</h3>${rows(ANTHEMS)}<button class="go" data-do="shut">${L.back}</button>`);
