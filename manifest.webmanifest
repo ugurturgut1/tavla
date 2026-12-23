@@ -1,2 +1,2 @@
-{ "name": "Tavla", "short_name": "Tavla", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#2a1a12", "theme_color": "#2a1a12",
+{ "name": "Tavla", "short_name": "Tavla", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#4a0d24", "theme_color": "#4a0d24",
   "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }] }

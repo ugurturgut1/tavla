@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tavla</title>
-<meta name="theme-color" content="#2a1a12">
+<meta name="theme-color" content="#4a0d24">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tavla">
@@ -12,59 +12,71 @@
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <style>
-  :root { --wood:#2a1a12; --rail:#5b3420; --felt:#ecdcb9; --red:#9c4430; --green:#4f6b57; --gold:#f2b632; --light:#fffaf0; --dark:#241d1b; }
+  :root { --bordo:#7d1433; --mavi:#36a9e1; --night:#0c1433; --gold:#ffd23f; --light:#ffffff; --ink:#1c1030; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { height:100%; margin:0; }
-  body { background:var(--wood); color:var(--light); font:600 22px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  body { background:var(--night); color:var(--light); font:600 22px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     display:flex; flex-direction:column; height:100dvh; overflow:hidden; touch-action:manipulation; user-select:none; -webkit-user-select:none;
     padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   header, footer { display:flex; align-items:center; gap:12px; padding:8px 14px; }
   header { justify-content:space-between; }
-  #score { display:flex; gap:18px; font-variant-numeric:tabular-nums; }
+  #score { background:rgba(8,10,34,.82); border-radius:14px; padding:2px 14px; border-bottom:4px solid var(--mavi); display:flex; gap:18px; font-variant-numeric:tabular-nums; }
   #score b { font-size:30px; margin-left:6px; }
-  .chip { display:inline-block; width:20px; height:20px; border-radius:50%; vertical-align:-3px; margin-right:7px; border:2px solid #b99b6b; }
-  main { flex:1; min-height:0; padding:0 8px; }
-  svg { width:100%; height:100%; display:block; }
-  #status { text-align:center; font-size:25px; min-height:34px; padding:4px 10px 0; }
+  .chip { display:inline-block; width:22px; height:22px; border-radius:50%; vertical-align:-3px; margin-right:7px; border:3px solid #fff; }
+  #sky { position:fixed; inset:0; width:100%; height:100%; z-index:-1; }
+  main { flex:1; min-height:0; padding:0 8px; position:relative; }
+  main svg { width:100%; height:100%; display:block; }
+  #status { align-self:center; text-align:center; font-size:25px; min-height:42px; padding:4px 18px; margin-top:4px; border-radius:14px; background:rgba(8,10,34,.82); }
+  #banner { position:absolute; left:50%; top:25%; transform:translate(-50%,-50%); width:min(92%,620px); padding:22px 20px; border-radius:20px; text-align:center; font-size:31px; font-weight:800; line-height:1.25;
+    color:#fff; background:linear-gradient(var(--bordo),#560c23); border:5px solid var(--mavi); box-shadow:0 0 0 4px #fff,0 14px 44px rgba(0,0,0,.6); pointer-events:none; text-wrap:balance; }
+  #banner[hidden] { display:none; }
+  .sea { animation:drift 14s ease-in-out infinite alternate; } .sea.b { animation-duration:9s; animation-direction:alternate-reverse; }
+  @keyframes drift { to { transform:translateX(-90px); } }
+  .jump { transform-box:fill-box; transform-origin:center; animation:jump 13s ease-in-out infinite; opacity:0; }
+  @keyframes jump { 0%,78% { transform:translate(0,40px) rotate(-50deg); opacity:0; } 81% { opacity:1; } 88% { transform:translate(70px,-110px) rotate(0); opacity:1; } 95% { opacity:1; } 98%,100% { transform:translate(140px,50px) rotate(55deg); opacity:0; } }
+  .bit { position:fixed; top:-30px; z-index:2147483647; width:13px; height:22px; border-radius:3px; pointer-events:none; }
   footer { justify-content:center; padding:10px 14px 14px; }
-  button { font:inherit; border:0; border-radius:16px; min-height:64px; padding:10px 26px; cursor:pointer; background:#6d4a35; color:var(--light); }
+  button { font:inherit; border:0; border-radius:16px; min-height:64px; padding:10px 26px; cursor:pointer; background:linear-gradient(#94193f,#6a0f2b); color:#fff; box-shadow:inset 0 0 0 2px rgba(255,255,255,.35); }
   button:focus-visible { outline:4px solid #fff; outline-offset:2px; }
-  button.go { background:var(--gold); color:#2a1a12; font-size:28px; font-weight:800; flex:1; max-width:420px; }
-  button:disabled { opacity:.35; cursor:default; }
+  button.go { background:linear-gradient(#6fd0ff,#36a9e1); color:#0c1433; box-shadow:inset 0 0 0 3px #fff; font-size:28px; font-weight:800; flex:1; max-width:420px; }
+  button:disabled { filter:saturate(.45) brightness(.55); cursor:default; }
   #menu { min-height:52px; padding:6px 18px; }
   .hit { cursor:pointer; }
   .can { animation:pulse 1.5s ease-in-out infinite; }
-  @keyframes pulse { 50% { stroke-opacity:.35; } }
-  @media (prefers-reduced-motion:reduce) { .can { animation:none; } }
-  dialog { border:0; border-radius:22px; padding:24px; background:#fbf3e0; color:#2a1a12; width:min(540px,94vw); max-height:94dvh; overflow:auto; }
-  dialog::backdrop { background:rgba(15,8,5,.7); }
-  dialog h2 { margin:0 0 12px; font-size:30px; text-wrap:balance; }
-  dialog h3 { margin:18px 0 8px; font-size:20px; }
+  @keyframes pulse { 50% { stroke:#fff3a0; } }
+  @media (max-width:480px) { #score { font-size:18px; gap:12px; padding:2px 10px; white-space:nowrap; } #score b { font-size:26px; } .chip { width:18px; height:18px; margin-right:5px; } #menu { padding:6px 14px; } }
+  @media (prefers-reduced-motion:reduce) { .can, .sea, .jump { animation:none; } }
+  dialog { border:0; border-radius:22px; padding:24px; border-top:14px solid var(--mavi); box-shadow:inset 0 12px 0 var(--bordo); padding-top:36px; background:#f7fbfe; color:var(--ink); width:min(540px,94vw); max-height:94dvh; overflow:auto; }
+  dialog::backdrop { background:rgba(8,8,30,.72); }
+  dialog h2 { color:var(--bordo); margin:0 0 12px; font-size:30px; text-wrap:balance; }
+  dialog h3 { color:var(--bordo); margin:18px 0 8px; font-size:20px; }
   dialog p, dialog li { font-weight:500; font-size:20px; margin:6px 0; }
   dialog ul { padding-left:24px; margin:0; }
   .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  dialog button { background:#e4d2aa; color:#2a1a12; width:100%; }
-  dialog button.on { background:#4f6b57; color:#fff; }
-  dialog button.go:focus-visible { outline-color:#2a1a12; }
-  dialog button.go { max-width:none; background:var(--gold); color:#2a1a12; margin-top:18px; position:sticky; bottom:0; box-shadow:0 12px 0 14px #fbf3e0; }
+  dialog button { background:#d6ebf7; color:var(--ink); width:100%; box-shadow:none; }
+  dialog button.on { background:var(--bordo); color:#fff; }
+  dialog button.go:focus-visible { outline-color:var(--ink); }
+  dialog button.go { max-width:none; background:linear-gradient(#6fd0ff,#36a9e1); color:#0c1433; margin-top:18px; position:sticky; bottom:0; box-shadow:0 12px 0 14px #f7fbfe; }
   /* Phone on its side: buttons beside the board, so the board gets the full height. */
   @media (max-height:520px) and (orientation:landscape) {
     body { display:grid; grid-template-columns:1fr minmax(190px,26vw); grid-template-rows:auto 1fr auto; font-size:18px; }
     main { grid-column:1; grid-row:1 / 4; padding:6px; }
     header { grid-column:2; flex-direction:column-reverse; align-items:stretch; padding:8px 10px 0; }
     #score { flex-direction:column; gap:0; } #score b { font-size:24px; }
-    #status { grid-column:2; align-self:center; font-size:20px; }
+    #status { grid-column:2; align-self:center; font-size:20px; margin:0 10px; padding:6px 10px; }
+    #score { padding:4px 12px; } #banner { font-size:25px; padding:16px; }
     footer { grid-column:2; flex-direction:column-reverse; align-items:stretch; padding:0 10px 10px; }
     button, #menu { min-height:48px; padding:4px 12px; } button.go { font-size:24px; min-height:64px; flex:none; }
   }
 </style>
 </head>
 <body>
+<svg id="sky" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
 <header>
-  <div id="score"><span><i class="chip" style="background:var(--light)"></i><span id="you"></span><b id="s0">0</b></span><span><i class="chip" style="background:var(--dark)"></i><span id="pc"></span><b id="s1">0</b></span></div>
+  <div id="score"><span><i class="chip" style="background:var(--bordo)"></i><span id="you"></span><b id="s0">0</b></span><span><i class="chip" style="background:var(--mavi)"></i><span id="pc"></span><b id="s1">0</b></span></div>
   <button id="menu"></button>
 </header>
-<main><svg id="svg" role="img" aria-label="Tavla"></svg></main>
+<main><svg id="svg" role="img" aria-label="Tavla"></svg><div id="banner" hidden></div></main>
 <div id="status" role="status" aria-live="polite"></div>
 <footer><button id="undo"></button><button id="go" class="go"></button></footer>
 <dialog id="dlg"></dialog>
@@ -77,18 +89,18 @@ const T = {
   tr: { you:"Siz", pc:"Bilgisayar", menu:"Menü", roll:"Zar At", done:"Tamam", undo:"Geri Al", next:"Devam", start:"Başla",
     first:"Kim başlayacak? Zar atın.", youFirst:(a,b)=>`Siz ${a}, bilgisayar ${b}. Siz başlıyorsunuz.`, pcFirst:(a,b)=>`Siz ${a}, bilgisayar ${b}. Bilgisayar başlıyor.`,
     turn:"Sıra sizde. Zar atın.", pick:"Oynamak istediğiniz pula dokunun.", dest:"Şimdi parlayan yere dokunun.", bar:"Önce kırık pulunuzu girin.", confirm:"Bitti mi? Tamam'a basın.",
-    none:(a,b)=>`${a}-${b} geldi. Oynayacak hamleniz yok.`, pcRoll:"Bilgisayar zar atıyor…", think:"Bilgisayar düşünüyor…", pcMove:(a,b)=>`Bilgisayar ${a}-${b} attı, oynuyor.`, pcNone:(a,b)=>`Bilgisayar ${a}-${b} attı, oynayamıyor.`,
-    win:"Tebrikler, kazandınız!", lose:"Bu eli bilgisayar kazandı.", mars:"Mars! 2 sayı.", one:"1 sayı.", matchWin:"Tebrikler! Maçı siz aldınız!", matchLose:"Maçı bilgisayar aldı.", again:"Yeni El", newMatch:"Yeni Maç",
+    none:(a,b)=>`Gele! ${a}-${b} ile oynayacak hamle yok. Sıra rakibe geçiyor.`, shut:"Kapılar kapalı, oynayacak hamle yok. Sıra rakibe geçiyor.", pcShut:"Rakibin oynayacak hamlesi yok. Sıra sizde!", pcRoll:"Bilgisayar zar atıyor…", think:"Bilgisayar düşünüyor…", pcMove:(a,b)=>`Bilgisayar ${a}-${b} attı, oynuyor.`, pcNone:(a,b)=>`Rakip ${a}-${b} attı: Gele! Sıra sizde.`,
+    cheer:"Bize her yer Trabzon!", win:"Tebrikler, kazandınız!", lose:"Bu eli bilgisayar kazandı.", mars:"Mars! 2 sayı.", one:"1 sayı.", matchWin:"Şampiyon sizsiniz! 🏆", matchLose:"Maçı bilgisayar aldı.", again:"Yeni El", newMatch:"Yeni Maç",
     level:"Zorluk", levels:["Kolay","Orta","Zor","Usta"], lang:"Dil", help:"Nasıl oynanır?", close:"Oyuna Dön",
-    rules:["Beyaz pullar sizin. Pullarınızı sağ alttaki evinize getirip toplayın.","Telefon dik tutulursa eviniz sol alttadır.","Önce pula, sonra parlayan yere dokunun.","Yanlış oynarsanız Geri Al'a basın.","Beş sayıya ulaşan maçı kazanır. Mars 2 sayıdır.","Zarlar tamamen rastgeledir. Bilgisayar zarları önceden bilmez."],
+    rules:["Bordo pullar sizin, mavi pullar bilgisayarın. Pullarınızı sağ alttaki evinize getirip toplayın.","Telefon dik tutulursa eviniz sol alttadır.","Önce pula, sonra parlayan yere dokunun.","Yanlış oynarsanız Geri Al'a basın.","Beş sayıya ulaşan maçı kazanır. Mars 2 sayıdır.","Zarlar tamamen rastgeledir. Bilgisayar zarları önceden bilmez."],
     resign:"Yeni maç başlat", sure:"Skor sıfırlanacak. Emin misiniz?", yes:"Evet, yeni maç", no:"Hayır" },
   en: { you:"You", pc:"Computer", menu:"Menu", roll:"Roll Dice", done:"Done", undo:"Undo", next:"Continue", start:"Start",
     first:"Who goes first? Roll the dice.", youFirst:(a,b)=>`You ${a}, computer ${b}. You go first.`, pcFirst:(a,b)=>`You ${a}, computer ${b}. Computer goes first.`,
     turn:"Your turn. Roll the dice.", pick:"Tap the checker you want to move.", dest:"Now tap a glowing spot.", bar:"Bring in your hit checker first.", confirm:"Finished? Press Done.",
-    none:(a,b)=>`You rolled ${a}-${b}. No legal move.`, pcRoll:"Computer is rolling…", think:"Computer is thinking…", pcMove:(a,b)=>`Computer rolled ${a}-${b} and is moving.`, pcNone:(a,b)=>`Computer rolled ${a}-${b} and cannot move.`,
-    win:"Well done, you won!", lose:"The computer won this game.", mars:"Gammon! 2 points.", one:"1 point.", matchWin:"Congratulations! You won the match!", matchLose:"The computer won the match.", again:"Next Game", newMatch:"New Match",
+    none:(a,b)=>`${a}-${b}: no possible moves. Turn goes to your opponent.`, shut:"All points are closed, no possible moves. Turn goes to your opponent.", pcShut:"Your opponent has no possible moves. Your turn!", pcRoll:"Computer is rolling…", think:"Computer is thinking…", pcMove:(a,b)=>`Computer rolled ${a}-${b} and is moving.`, pcNone:(a,b)=>`Opponent rolled ${a}-${b}: no possible moves. Your turn!`,
+    cheer:"Bize her yer Trabzon!", win:"Well done, you won!", lose:"The computer won this game.", mars:"Gammon! 2 points.", one:"1 point.", matchWin:"You are the champion! 🏆", matchLose:"The computer won the match.", again:"Next Game", newMatch:"New Match",
     level:"Difficulty", levels:["Easy","Medium","Hard","Master"], lang:"Language", help:"How to play", close:"Back to Game",
-    rules:["The white checkers are yours. Bring them home to the bottom right, then take them off.","If the phone is upright, home is at the bottom left.","Tap a checker, then tap a glowing spot.","Made a mistake? Press Undo.","First to five points wins the match. A gammon counts 2.","The dice are completely random. The computer never knows them in advance."],
+    rules:["The claret checkers are yours, the blue ones are the computer's. Bring them home to the bottom right, then take them off.","If the phone is upright, home is at the bottom left.","Tap a checker, then tap a glowing spot.","Made a mistake? Press Undo.","First to five points wins the match. A gammon counts 2.","The dice are completely random. The computer never knows them in advance."],
     resign:"Start a new match", sure:"The score will be reset. Are you sure?", yes:"Yes, new match", no:"No" },
 };
 const $ = id => document.getElementById(id);
@@ -135,15 +147,30 @@ function place(mine, i, k) { // k-th checker on a slot of one side
   return [col(colOf(p)), p < 12 ? H - y : y];
 }
 const upright = (x, y) => portrait() ? ` transform="rotate(-90 ${x} ${y})"` : "";
-function checker(x, y, mine, cls = "", ring = "") {
-  const f = mine ? "#fffaf0" : "#241d1b", e = mine ? "#b08f5a" : "#000", q = mine ? "#dcc79c" : "#5a4a44";
-  return `<g class="ck"><circle class="${cls}" cx="${x}" cy="${y}" r="${R-1}" fill="${f}" stroke="${ring || e}" stroke-width="${ring ? 6 : 2}"/><circle cx="${x}" cy="${y}" r="${R-11}" fill="none" stroke="${q}" stroke-width="2.5"/></g>`;
+const STAR = Array.from({ length:10 }, (_, i) => { const r = i % 2 ? 4.6 : 11, a = Math.PI * (i / 5 - .5); return `${(r*Math.cos(a)).toFixed(1)},${(r*Math.sin(a)).toFixed(1)}`; }).join(" ");
+const FISH = "M-12 0C-6-7 4-7 9-1L15-6L14 0L15 6L9 1C4 7-6 7-12 0Z"; // hamsi
+function checker(x, y, mine, cls = "", ring = "", plain = false) {
+  return `<g><ellipse cx="${x+2}" cy="${y+4}" rx="${R-1}" ry="${R-2}" fill="#0c1433" fill-opacity=".3"/><circle cx="${x}" cy="${y}" r="${R-1}" fill="url(#${mine ? "bo" : "ma"})" stroke="#fff" stroke-width="3"/>` +
+    `<circle cx="${x}" cy="${y}" r="${R-8}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.8"/>` +
+    (ring ? `<circle cx="${x}" cy="${y}" r="${R+3}" fill="none" stroke="#1c1030" stroke-width="2.5"/><circle class="${cls}" cx="${x}" cy="${y}" r="${R-1}" fill="none" stroke="${ring}" stroke-width="7"/>` : "") +
+    (plain ? "" : `<g${upright(x, y)}>${mine ? `<polygon transform="translate(${x} ${y})" points="${STAR}" fill="#fff"/>` : `<path transform="translate(${x} ${y})" d="${FISH}" fill="#fff"/><circle cx="${x-7}" cy="${y-1}" r="1.5" fill="#0b5c8a"/>`}</g>`) + `</g>`;
 }
+function scarf(x, words) { // runs along the short side of the board; upright when the phone is
+  let h = "";
+  for (let i = 0; i < 23; i++) h += `<path d="M${x+4+i*3.6} 14v-13M${x+4+i*3.6} ${H-14}v13" stroke="${i % 2 ? "#36a9e1" : "#fff"}" stroke-width="2.4"/>`;
+  h += `<rect x="${x}" y="12" width="86" height="${H-24}" rx="5" fill="#7d1433"/><rect x="${x+9}" y="12" width="9" height="${H-24}" fill="#36a9e1"/><rect x="${x+68}" y="12" width="9" height="${H-24}" fill="#36a9e1"/>`;
+  for (const y of [26, 48, H-60, H-38]) h += `<rect x="${x}" y="${y}" width="86" height="12" fill="#36a9e1"/>`;
+  return h + `<text x="${x+43}" y="${H/2}" transform="rotate(-90 ${x+43} ${H/2})" text-anchor="middle" dominant-baseline="central" font-size="36" font-weight="900" textLength="500" lengthAdjust="spacingAndGlyphs" fill="#fff">${words}</text>`;
+}
+const DEFS = `<defs><radialGradient id="bo" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#b8325a"/><stop offset=".55" stop-color="#7d1433"/><stop offset="1" stop-color="#4b0a1e"/></radialGradient>
+<radialGradient id="ma" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#8fdcff"/><stop offset=".55" stop-color="#2b9fd9"/><stop offset="1" stop-color="#0f6ea3"/></radialGradient>
+<linearGradient id="fr" x2="1" y2="1"><stop offset="0" stop-color="#9c1f47"/><stop offset=".5" stop-color="#6a0f2b"/><stop offset="1" stop-color="#8d1a3e"/></linearGradient>
+<linearGradient id="fe" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fc"/><stop offset=".5" stop-color="#dfebf4"/><stop offset="1" stop-color="#f3f8fc"/></linearGradient></defs>`;
 const PIPS = { 1:[[0,0]], 2:[[-1,-1],[1,1]], 3:[[-1,-1],[0,0],[1,1]], 4:[[-1,-1],[1,-1],[-1,1],[1,1]], 5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]], 6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]] };
 function dieSvg(x, y, n, mine, used) {
   const s = 66;
-  return `<g opacity="${used ? .35 : 1}"><rect x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" rx="13" fill="${mine ? "#fffaf0" : "#241d1b"}" stroke="#7b5a38" stroke-width="2"/>` +
-    PIPS[n].map(([a,b]) => `<circle cx="${x+a*18}" cy="${y+b*18}" r="7" fill="${mine ? "#9c2f1e" : "#fffaf0"}"/>`).join("") + `</g>`;
+  return `<g opacity="${used ? .35 : 1}"><rect x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" rx="13" fill="${mine ? "#fff" : "#1580b8"}" stroke="${mine ? "#7d1433" : "#fff"}" stroke-width="3.5"/>` +
+    PIPS[n].map(([a,b]) => `<circle cx="${x+a*18}" cy="${y+b*18}" r="7" fill="${mine ? "#7d1433" : "#fff"}"/>`).join("") + `</g>`;
 }
 function options() { // for the chosen checker: slot -> list of steps
   const out = {};
@@ -160,13 +187,18 @@ function options() { // for the chosen checker: slot -> list of steps
 }
 function draw() {
   const L = t(), po = portrait(), b = S.b, my = S.phase === "move" && !busy;
-  $("svg").setAttribute("viewBox", po ? `0 0 ${H} ${W}` : `0 0 ${W} ${H}`);
-  let h = `<rect width="${W}" height="${H}" rx="16" fill="#5b3420"/>`;
-  for (const c of [0, 7]) h += `<rect x="${X0+C*c}" y="${Y0-4}" width="${C*6}" height="${H-2*Y0+8}" rx="4" fill="#ecdcb9"/>`;
-  h += `<rect x="${col(13)-24}" y="${Y0-4}" width="64" height="${H/2-Y0-10}" rx="8" fill="#3d2215"/><rect x="${col(13)-24}" y="${H/2+14}" width="64" height="${H/2-Y0-10}" rx="8" fill="#3d2215"/>`;
+  // Scarves at both ends, but only where there is spare room: the board must never shrink for them.
+  const box = $("svg").getBoundingClientRect(), M = (po ? box.height / box.width : box.width / box.height) >= (W + 200) / H ? 100 : 0;
+  $("svg").setAttribute("viewBox", po ? `0 ${-M} ${H} ${W+2*M}` : `${-M} 0 ${W+2*M} ${H}`);
+  let h = DEFS + (M ? scarf(-95, "BİZE HER YER TRABZON") + scarf(W + 9, "KARADENİZ FIRTINASI") : "") +
+    `<rect width="${W}" height="${H}" rx="16" fill="url(#fr)"/><rect x="4" y="4" width="${W-8}" height="${H-8}" rx="13" fill="none" stroke="#36a9e1" stroke-width="4"/>`;
+  for (const c of [0, 7]) h += `<rect x="${X0+C*c}" y="${Y0-4}" width="${C*6}" height="${H-2*Y0+8}" rx="4" fill="url(#fe)"/>`;
+  for (const c of [2.5, 9.5]) h += `<text x="${col(c)}" y="${H/2}"${upright(col(c), H/2)} text-anchor="middle" dominant-baseline="central" font-size="118" font-weight="900" fill="${c < 5 ? "#36a9e1" : "#7d1433"}" fill-opacity=".16">61</text>`;
+  for (const y of [H/2-150, H/2, H/2+150]) h += `<polygon transform="translate(${col(6)} ${y}) scale(1.5)" points="${STAR}" fill="#36a9e1" fill-opacity=".5"/>`;
+  h += `<rect x="${col(13)-24}" y="${Y0-4}" width="64" height="${H/2-Y0-10}" rx="8" fill="#3c0718" stroke="#36a9e1" stroke-width="2"/><rect x="${col(13)-24}" y="${H/2+14}" width="64" height="${H/2-Y0-10}" rx="8" fill="#3c0718" stroke="#36a9e1" stroke-width="2"/>`;
   for (let i = 0; i < 24; i++) {
     const x = col(colOf(i)), low = i < 12, base = low ? H - Y0 + 4 : Y0 - 4, tip = low ? H - 285 : 285;
-    h += `<path d="M${x-28} ${base}L${x+28} ${base}L${x} ${tip}Z" fill="${i % 2 ? "#4f6b57" : "#9c4430"}"/>`;
+    h += `<path d="M${x-28} ${base}L${x+28} ${base}L${x} ${tip}Z" fill="${i % 2 ? "#7cc3e8" : "#c4708a"}" stroke="${i % 2 ? "#36a9e1" : "#7d1433"}" stroke-width="2"/>`;
   }
   const can = my ? new Set(steps(b, S.rest).map(s => s[0])) : new Set(), opt = my ? options() : {};
   for (const mine of [true, false]) {
@@ -176,15 +208,15 @@ function draw() {
       for (let k = 0; k < show; k++) {
         const [x, y] = place(mine, i, k), last = k === show - 1;
         let ring = "", cls = "";
-        if (last && mine && can.has(i)) { ring = sel === i ? "#1f8a4c" : "#f2b632"; if (sel !== i) cls = "can"; }
-        if (last && !mine && trail.includes(i)) ring = "#e0702e";
-        h += checker(x, y, mine, cls, ring);
-        if (last && n > show) h += `<text x="${x}" y="${y}"${upright(x, y)} text-anchor="middle" dominant-baseline="central" font-size="28" font-weight="800" fill="${mine ? "#241d1b" : "#fffaf0"}">${n}</text>`;
+        if (last && mine && can.has(i)) { ring = sel === i ? "#17a34a" : "#ffb300"; if (sel !== i) cls = "can"; }
+        if (last && !mine && trail.includes(i)) ring = "#ff7a1a";
+        h += checker(x, y, mine, cls, ring, last && n > show);
+        if (last && n > show) h += `<text x="${x}" y="${y}"${upright(x, y)} text-anchor="middle" dominant-baseline="central" font-size="30" font-weight="900" fill="#fff">${n}</text>`;
       }
     }
     for (let k = 0; k < 15 - left(side); k++) {
       const [x, y] = place(mine, -1, k);
-      h += `<rect x="${x-26}" y="${y-7}" width="52" height="14" rx="4" fill="${mine ? "#fffaf0" : "#110c0a"}" stroke="${mine ? "#b08f5a" : "#8a7568"}" stroke-width="1.5"/>`;
+      h += `<rect x="${x-26}" y="${y-7}" width="52" height="14" rx="4" fill="${mine ? "#a3224b" : "#36a9e1"}" stroke="#fff" stroke-width="1.8"/>`;
     }
   }
   for (const k in opt) {
@@ -211,14 +243,14 @@ function draw() {
     for (let i = 0; i < 24; i++) { const x = col(colOf(i)); h += `<rect class="hit" data-i="${i}" x="${x-30}" y="${i < 12 ? H/2+36 : 0}" width="60" height="${H/2-36}" fill="transparent"/>`; }
     h += `<rect class="hit" data-i="24" x="${col(6)-30}" y="0" width="60" height="${H}" fill="transparent"/><rect class="hit" data-i="-1" x="${col(13)-26}" y="0" width="72" height="${H}" fill="transparent"/>`;
   }
-  $("svg").innerHTML = po ? `<g transform="translate(${H} 0) rotate(90)">${h}</g>` : h;
+  $("svg").innerHTML = `<g${po ? ` transform="translate(${H} 0) rotate(90)"` : ""}>${h}</g>`;
   document.documentElement.lang = S.lang;
   $("you").textContent = L.you; $("pc").textContent = L.pc; $("menu").textContent = L.menu; $("undo").textContent = L.undo;
   $("s0").textContent = S.score[0]; $("s1").textContent = S.score[1];
   $("undo").disabled = !(my && S.hist.length);
   const go = $("go"), waiting = my && steps(b, S.rest).length > 0;
-  go.textContent = { first:L.roll, roll:L.roll, move:L.done, none:L.next, over:L.next }[S.phase] || L.roll;
-  go.disabled = busy || waiting || S.phase === "bot" || S.phase === "opened";
+  go.textContent = { first:L.roll, roll:L.roll, move:L.done, over:L.next }[S.phase] || L.roll;
+  go.disabled = busy || waiting || ["bot", "opened", "none", "shut"].includes(S.phase);
   if (my) say(!waiting ? L.confirm : sel !== null ? L.dest : b.me[24] ? L.bar : L.pick);
 }
 function say(s) { if ($("status").textContent !== s) $("status").textContent = s; }
@@ -231,7 +263,7 @@ async function slide(mine, s) { // move one checker on screen, then for real
   side[from]--; draw();
   const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
   g.innerHTML = checker(a[0], a[1], mine);
-  ($("svg").querySelector("g[transform]:not(.ck)") && portrait() ? $("svg").firstElementChild : $("svg")).append(g);
+  $("svg").firstElementChild.append(g);
   const ms = mine ? 220 : 600;
   if (g.animate) g.animate([{ transform:"translate(0,0)" }, { transform:`translate(${z[0]-a[0]}px,${z[1]-a[1]}px)` }], { duration:ms, easing:"ease-in-out", fill:"forwards" });
   await wait(ms);
@@ -278,18 +310,33 @@ async function go() {
     S.dice = [die(), die()]; S.rest = full(...S.dice); S.hist = []; S.phase = "move"; save();
     await tumble(true);
     busy = false; sel = null;
-    if (!steps(S.b, S.rest).length) { S.phase = "none"; save(); draw(); say(L.none(...S.dice)); return; }
+    if (!steps(S.b, S.rest).length) { S.phase = "none"; save(); return pass(); }
     if (S.b.me[24]) sel = 24; // the only choice, so pick it up for him
     draw();
-  } else if (S.phase === "move" || S.phase === "none") {
-    if (S.phase === "move" && steps(S.b, S.rest).length) return;
-    S.phase = "bot"; S.dice = []; S.hist = []; sel = null; save(); bot();
+  } else if (S.phase === "move") {
+    if (steps(S.b, S.rest).length) return;
+    toBot();
   } else if (S.phase === "over") nextGame();
+}
+function toBot() { S.phase = "bot"; S.dice = []; S.rest = []; S.hist = []; sel = null; save(); bot(); }
+// No die could move anything (say, hit and every entry point closed): rolling would be pointless.
+const shut = b => ![1,2,3,4,5,6].some(d => steps(b, [d]).length);
+async function announce(text, yours = true) { // kept clear of that side's dice
+  say(text); $("banner").style.top = portrait() && !yours ? "72%" : "25%"; $("banner").textContent = text; $("banner").hidden = false; await wait(3000); $("banner").hidden = true; }
+async function pass() { // you cannot move: say so, then the turn goes over by itself
+  busy = true; draw();
+  await announce(S.phase === "shut" ? t().shut : t().none(...S.dice));
+  busy = false; toBot();
+}
+function myTurn() {
+  if (shut(S.b)) { S.phase = "shut"; S.dice = []; trail = []; save(); return pass(); }
+  S.phase = "roll"; save(); draw(); say(t().turn);
 }
 function begin(mine) { S.starter = mine; S.phase = mine ? "roll" : "bot"; S.rest = []; save(); draw(); if (mine) say(t().turn); else bot(); }
 
 async function bot() {
   busy = true; draw(); const L = t();
+  if (!S.dice.length && shut(swap(S.b))) { trail = []; draw(); await announce(L.pcShut, false); busy = false; return myTurn(); }
   say(L.pcRoll);
   if (!S.dice.length) { S.dice = [die(), die()]; save(); await wait(300); await tumble(false); }
   draw(); say(L.think); await wait(350);
@@ -306,8 +353,7 @@ async function bot() {
   };
   const path = find(from, full(x, y)) || [];
   trail = [];
-  say(path.length ? L.pcMove(x, y) : L.pcNone(x, y));
-  if (!path.length) await wait(2000);
+  if (path.length) say(L.pcMove(x, y)); else await announce(L.pcNone(x, y), false);
   for (const s of path) {
     await slide(false, s);
     const at = trail.indexOf(s[0]); if (at >= 0) trail.splice(at, 1);
@@ -316,7 +362,7 @@ async function bot() {
   }
   busy = false;
   if (!left(S.b.opp)) return finish(false);
-  S.phase = "roll"; save(); draw(); say(L.turn);
+  myTurn();
 }
 function finish(won) {
   const loser = won ? S.b.opp : S.b.me, pts = left(loser) === 15 ? 2 : 1;
@@ -325,7 +371,34 @@ function finish(won) {
 function showOver() {
   const L = t(), won = S.starter, match = Math.max(...S.score) >= TARGET;
   say(won ? L.win : L.lose);
-  open(`<h2>${match ? (won ? L.matchWin : L.matchLose) : won ? L.win : L.lose}</h2><p>${S.pts > 1 ? L.mars : L.one}</p><h2>${L.you} ${S.score[0]} – ${S.score[1]} ${L.pc}</h2><button class="go" data-do="next">${match ? L.newMatch : L.again}</button>`);
+  open(`${won ? `<h3 style="margin:0">${L.cheer}</h3>` : ""}<h2>${match ? (won ? L.matchWin : L.matchLose) : won ? L.win : L.lose}</h2><p>${S.pts > 1 ? L.mars : L.one}</p><h2>${L.you} ${S.score[0]} – ${S.score[1]} ${L.pc}</h2><button class="go" data-do="next">${match ? L.newMatch : L.again}</button>`);
+  if (won) confetti(match ? 260 : 120);
+}
+function confetti(n) {
+  if (!Element.prototype.animate || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  for (let i = 0; i < n; i++) {
+    const e = document.createElement("i"); e.className = "bit";
+    e.style.cssText = `left:${Math.random()*100}%;background:${["#a3224b","#36a9e1","#fff","#ffd23f"][i % 7 ? i % 2 : 2 + i % 2]}`;
+    $("dlg").append(e);
+    e.animate([{ transform:"none" }, { transform:`translate(${Math.random()*160-80}px,${innerHeight+80}px) rotate(${Math.random()*1400-700}deg)` }], { duration:2600+Math.random()*2600, delay:Math.random()*1500, fill:"both", easing:"cubic-bezier(.3,.2,.7,1)" }).onfinish = () => e.remove();
+  }
+}
+function scenery() {
+  let seed = 61; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const ridge = (y, amp, fill) => { let d = `M0 1000V${y}`; for (let x = 0; x <= 1600; x += 80) d += `L${x} ${(y - r()*amp - (x/80 % 2 ? amp*.6 : 0)).toFixed(0)}`; return `<path d="${d}V1000Z" fill="${fill}"/>`; };
+  const wave = (y, fill, cls) => { let d = `M-120 1000V${y}`; for (let x = -120; x < 1800; x += 60) d += `q15 -20 30 0t30 0`; return `<path class="sea ${cls}" d="${d}V1000Z" fill="${fill}"/>`; };
+  let h = `<defs><linearGradient id="g1" x2="0" y2="1"><stop offset="0" stop-color="#0a1030"/><stop offset=".45" stop-color="#3b0f35"/><stop offset=".72" stop-color="#8d1a3e"/><stop offset="1" stop-color="#36a9e1"/></linearGradient><linearGradient id="g2" x2="0" y2="1"><stop offset="0" stop-color="#d8f2ff" stop-opacity=".5"/><stop offset="1" stop-color="#d8f2ff" stop-opacity="0"/></linearGradient></defs><rect width="1600" height="1000" fill="url(#g1)"/>`;
+  for (let i = 0; i < 90; i++) h += `<circle cx="${(r()*1600).toFixed(0)}" cy="${(r()*430).toFixed(0)}" r="${(r()*1.8+.6).toFixed(1)}" fill="#fff" fill-opacity="${(r()*.6+.3).toFixed(2)}"/>`;
+  h += ridge(640, 190, "#4a1238") + ridge(730, 150, "#2f0e30") + ridge(800, 90, "#1a0b28");
+  for (const [x, k] of [[150, 1], [640, .7], [960, .7], [1450, 1]]) { // floodlights
+    h += `<path d="M${x} ${250}L${x-230*k} 900H${x+230*k}Z" fill="url(#g2)"/><path d="M${x-7} 250h14l8 640h-30z" fill="#0b0a20"/><rect x="${x-62*k}" y="${205}" width="${124*k}" height="58" rx="8" fill="#0b0a20"/>`;
+    for (let i = 0; i < 8; i++) h += `<circle cx="${x+(i%4*2-3)*15*k}" cy="${i < 4 ? 220 : 247}" r="${9*k}" fill="#f4fcff"/>`;
+  }
+  for (let i = 0; i < 260; i++) h += `<circle cx="${(r()*1600).toFixed(0)}" cy="${(r()*75+812).toFixed(0)}" r="7" fill="${["#a3224b","#36a9e1","#7d1433","#8fdcff"][i%4]}"/>`; // the crowd
+  for (let i = 0; i < 9; i++) { const x = 60 + i*185, c = i % 2; h += `<path d="M${x} 860V735" stroke="#fff" stroke-width="4"/><path d="M${x} 735q22 -14 44 0t44 0v${28}q-22 14 -44 0t-44 0z" fill="${c ? "#36a9e1" : "#a3224b"}"/><path d="M${x} 763q22 -14 44 0t44 0v28q-22 14 -44 0t-44 0z" fill="${c ? "#a3224b" : "#36a9e1"}"/>`; }
+  h += wave(890, "#1c86bd", "");
+  for (const [x, d] of [[520, 0], [760, 4], [1000, 8]]) h += `<g transform="translate(${x} 910) scale(2.4)"><path class="jump" style="animation-delay:${d}s" d="${FISH}" fill="#d9e8f2" stroke="#4b6b80"/></g>`;
+  $("sky").innerHTML = h + wave(925, "#0f5f92", "b") + wave(962, "#0a3f6b", "");
 }
 function nextGame() {
   $("dlg").close();
@@ -347,7 +420,7 @@ function menu() {
 }
 function speak() { // status line for a phase entered without an action
   const L = t();
-  if (S.phase === "first") say(L.first); else if (S.phase === "roll") say(L.turn); else if (S.phase === "none") say(L.none(...S.dice));
+  if (S.phase === "first") say(L.first); else if (S.phase === "roll") say(L.turn);
 }
 $("dlg").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -366,11 +439,11 @@ $("svg").addEventListener("click", e => { const r = e.target.closest(".hit"); if
 addEventListener("resize", () => { if (!busy) draw(); });
 
 (async () => {
-  restore();
+  restore(); scenery();
   await loadEngine();
   if (S.phase === "opened") S.phase = "first";
   draw(); speak();
-  if (S.phase === "bot") bot(); else if (S.phase === "over") showOver(); else if (S.phase === "move" && !left(S.b.me)) finish(true);
+  if (S.phase === "bot") bot(); else if (S.phase === "none" || S.phase === "shut") pass(); else if (S.phase === "over") showOver(); else if (S.phase === "move" && !left(S.b.me)) finish(true);
   if (!S.seen) menu();
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
